@@ -14,7 +14,7 @@ def run_step(step_name: str, command: list[str], env: dict) -> None:
 
     result = subprocess.run(command, env=env)
     if result.returncode != 0:
-        raise RuntimeError(f"Step gagal: {step_name}")
+        raise RuntimeError(f"Step failed: {step_name}")
 
 
 def main() -> None:
@@ -57,8 +57,8 @@ def main() -> None:
     for step_name, command in steps:
         run_step(step_name, command, env)
 
-    print("\n=== PIPELINE SELESAI ===")
-    print("Cek folder outputs untuk hasil file dengan suffix:", suffix)
+    print("\n=== PIPELINE COMPLETE ===")
+    print("Check the outputs folder for files with suffix:", suffix)
 
 
 if __name__ == "__main__":

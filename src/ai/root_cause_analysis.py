@@ -19,7 +19,7 @@ def load_client() -> OpenAI:
 
     api_key = values.get("OPENAI_API_KEY")
     if not api_key:
-        raise ValueError("OPENAI_API_KEY belum diisi di file .env")
+        raise ValueError("OPENAI_API_KEY is not set in .env")
 
     return OpenAI(api_key=api_key)
 
@@ -29,7 +29,7 @@ def load_dataset(suffix: str) -> pd.DataFrame:
     df = pd.read_csv(input_file)
 
     if df.empty:
-        raise ValueError("File ticket_clusters kosong")
+        raise ValueError("ticket_clusters file is empty")
 
     required_cols = [
         "product_category",
@@ -39,7 +39,7 @@ def load_dataset(suffix: str) -> pd.DataFrame:
     ]
     for col in required_cols:
         if col not in df.columns:
-            raise ValueError(f"Kolom wajib tidak ditemukan: {col}")
+            raise ValueError(f"Required column not found: {col}")
 
     df["product_category"] = df["product_category"].fillna("Others").astype(str).str.strip()
     df["service_category"] = df["service_category"].fillna("Technical Support").astype(str).str.strip()
@@ -334,7 +334,7 @@ def main() -> None:
     findings = result.get("findings", [])
 
     if not findings:
-        raise ValueError("AI tidak mengembalikan findings")
+        raise ValueError("AI returned no findings")
 
     findings_df = build_findings_dataframe(findings)
     markdown_text = build_markdown_report(

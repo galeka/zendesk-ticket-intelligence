@@ -19,11 +19,11 @@ def load_config() -> dict:
     token = values.get("ZENDESK_API_TOKEN")
 
     if not subdomain:
-        raise ValueError("ZENDESK_SUBDOMAIN belum diisi di file .env")
+        raise ValueError("ZENDESK_SUBDOMAIN is not set in .env")
     if not email:
-        raise ValueError("ZENDESK_USER_EMAIL belum diisi di file .env")
+        raise ValueError("ZENDESK_USER_EMAIL is not set in .env")
     if not token:
-        raise ValueError("ZENDESK_API_TOKEN belum diisi di file .env")
+        raise ValueError("ZENDESK_API_TOKEN is not set in .env")
 
     return {
         "subdomain": subdomain,
@@ -41,13 +41,13 @@ def test_connection(base_url: str, auth: HTTPBasicAuth) -> None:
     response = requests.get(url, auth=auth, timeout=30)
 
     if response.status_code == 401:
-        raise PermissionError("401 Unauthorized. Cek email, token, atau format auth.")
+        raise PermissionError("401 Unauthorized. Check your email, token, or auth format.")
     if response.status_code == 403:
-        raise PermissionError("403 Forbidden. Akun tidak punya izin akses API.")
+        raise PermissionError("403 Forbidden. This account does not have API access.")
 
     response.raise_for_status()
     user = response.json().get("user", {})
-    print(f"Koneksi berhasil. Login sebagai: {user.get('name')} | {user.get('email')}")
+    print(f"Connection successful. Logged in as: {user.get('name')} | {user.get('email')}")
 
 
 def to_unix_time(date_str: str) -> int:
@@ -64,14 +64,14 @@ def fetch_incremental_tickets(base_url: str, auth: HTTPBasicAuth, start_time_uni
 
         if response.status_code == 429:
             retry_after = int(response.headers.get("Retry-After", "60"))
-            print(f"Rate limit kena. Tunggu {retry_after} detik...")
+            print(f"Rate limit hit. Waiting {retry_after} seconds...")
             time.sleep(retry_after)
             continue
 
         if response.status_code == 401:
-            raise PermissionError("401 Unauthorized. Cek email dan API token.")
+            raise PermissionError("401 Unauthorized. Check your email and API token.")
         if response.status_code == 403:
-            raise PermissionError("403 Forbidden. Cek permission akun Zendesk.")
+            raise PermissionError("403 Forbidden. Check Zendesk account permissions.")
 
         response.raise_for_status()
         data = response.json()
@@ -127,10 +127,10 @@ def main() -> None:
     start_date = f"{year}-01-01"
     start_time_unix = to_unix_time(start_date)
 
-    print("Tes koneksi ke Zendesk...")
+    print("Testing Zendesk connection...")
     test_connection(base_url, auth)
 
-    print(f"Mulai tarik tiket sejak: {start_date} UTC")
+    print(f"Fetching tickets from: {start_date} UTC")
     tickets = fetch_incremental_tickets(
         base_url=base_url,
         auth=auth,
@@ -139,7 +139,7 @@ def main() -> None:
     )
 
     if not tickets:
-        print("Tidak ada tiket yang ditemukan.")
+        print("No tickets found.")
         return
 
     df = tickets_to_dataframe(tickets)
@@ -147,8 +147,8 @@ def main() -> None:
     output_file = build_output_path("zendesk_tickets", suffix, "csv")
     df.to_csv(output_file, index=False, encoding="utf-8-sig")
 
-    print(f"Selesai. Total tiket tersimpan: {len(df)}")
-    print(f"File tersimpan di: {output_file}")
+    print(f"Done. Total tickets saved: {len(df)}")
+    print(f"File saved at: {output_file}")
 
 
 if __name__ == "__main__":

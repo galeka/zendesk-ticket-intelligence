@@ -1,31 +1,31 @@
 $ErrorActionPreference = "Stop"
 
-Write-Host "== AI Ticket Summarizer: Environment Setup ==" -ForegroundColor Cyan
+Write-Host "== AI Ticket Intelligence: Environment Setup ==" -ForegroundColor Cyan
 
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    Write-Error "Python tidak ditemukan di PATH. Install Python 3.11+ lalu coba lagi."
+    Write-Error "Python not found in PATH. Install Python 3.11+ and try again."
 }
 
 if (-not (Test-Path ".\venv")) {
-    Write-Host "Membuat virtual environment..." -ForegroundColor Yellow
+    Write-Host "Creating virtual environment..." -ForegroundColor Yellow
     python -m venv venv
 } else {
-    Write-Host "Virtual environment sudah ada. Lewati pembuatan venv." -ForegroundColor DarkYellow
+    Write-Host "Virtual environment already exists. Skipping creation." -ForegroundColor DarkYellow
 }
 
-Write-Host "Mengaktifkan virtual environment..." -ForegroundColor Yellow
+Write-Host "Activating virtual environment..." -ForegroundColor Yellow
 & ".\venv\Scripts\Activate.ps1"
 
-Write-Host "Upgrade pip..." -ForegroundColor Yellow
+Write-Host "Upgrading pip..." -ForegroundColor Yellow
 python -m pip install --upgrade pip
 
 if (Test-Path ".\requirements.txt") {
-    Write-Host "Menginstall dependency dari requirements.txt..." -ForegroundColor Yellow
+    Write-Host "Installing dependencies from requirements.txt..." -ForegroundColor Yellow
     pip install -r requirements.txt
 } else {
-    Write-Warning "requirements.txt tidak ditemukan. Dependency belum terinstall."
+    Write-Warning "requirements.txt not found. Dependencies have not been installed."
 }
 
 Write-Host ""
-Write-Host "Setup selesai." -ForegroundColor Green
-Write-Host "Jalankan pipeline dengan: .\run_weekly_pipeline.bat"
+Write-Host "Setup complete." -ForegroundColor Green
+Write-Host "Run the pipeline with: .\run_weekly_pipeline.bat"

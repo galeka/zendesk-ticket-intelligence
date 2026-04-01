@@ -18,14 +18,14 @@ def load_client() -> OpenAI:
 
     api_key = values.get("OPENAI_API_KEY")
     if not api_key:
-        raise ValueError("OPENAI_API_KEY belum diisi di file .env")
+        raise ValueError("OPENAI_API_KEY is not set in .env")
 
     return OpenAI(api_key=api_key)
 
 
 def safe_read_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(f"File tidak ditemukan: {path}")
+        raise FileNotFoundError(f"File not found: {path}")
     return pd.read_csv(path)
 
 

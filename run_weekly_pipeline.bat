@@ -32,16 +32,16 @@ echo Working directory: %CD%>> "%LOG_FILE%"
 echo ==============================================>> "%LOG_FILE%"
 
 if not exist "venv\Scripts\activate.bat" (
-    echo [ERROR] Virtual environment belum ada.
-    echo Jalankan dulu: powershell -ExecutionPolicy Bypass -File .\create_env.ps1
-    >> "%LOG_FILE%" echo [ERROR] Virtual environment belum ada.
+    echo [ERROR] Virtual environment not found.
+    echo Run the setup script first: powershell -ExecutionPolicy Bypass -File .\create_env.ps1
+    >> "%LOG_FILE%" echo [ERROR] Virtual environment not found.
     exit /b 1
 )
 
 if not exist ".env" (
-    echo [ERROR] File .env tidak ditemukan di root project.
-    echo Buat .env dan isi credential Zendesk/OpenAI terlebih dahulu.
-    >> "%LOG_FILE%" echo [ERROR] File .env tidak ditemukan di root project.
+    echo [ERROR] .env file not found in the project root.
+    echo Create a .env file and fill in your Zendesk and OpenAI credentials.
+    >> "%LOG_FILE%" echo [ERROR] .env file not found.
     exit /b 1
 )
 
@@ -49,8 +49,8 @@ echo Activating virtual environment...
 >> "%LOG_FILE%" echo Activating virtual environment...
 call "venv\Scripts\activate.bat"
 if errorlevel 1 (
-    echo [ERROR] Gagal activate virtual environment.
-    >> "%LOG_FILE%" echo [ERROR] Gagal activate virtual environment.
+    echo [ERROR] Failed to activate virtual environment.
+    >> "%LOG_FILE%" echo [ERROR] Failed to activate virtual environment.
     exit /b 1
 )
 
@@ -86,15 +86,15 @@ if /I "%MODE%"=="nofetch" (
 
 if errorlevel 1 (
     echo.
-    echo [ERROR] Pipeline gagal. Cek detail di %LOG_FILE%.
-    >> "%LOG_FILE%" echo [ERROR] Pipeline gagal.
+    echo [ERROR] Pipeline failed. See details in %LOG_FILE%.
+    >> "%LOG_FILE%" echo [ERROR] Pipeline failed.
     exit /b 1
 )
 
 echo.
 echo Pipeline completed successfully.
-echo Output files tersedia di folder outputs.
-echo Detail log tersimpan di: %LOG_FILE%
+echo Output files are available in the outputs folder.
+echo Full log saved to: %LOG_FILE%
 >> "%LOG_FILE%" echo [OK] Pipeline completed successfully.
 >> "%LOG_FILE%" echo End time: %DATE% %TIME%
 exit /b 0

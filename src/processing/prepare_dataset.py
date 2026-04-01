@@ -20,7 +20,7 @@ def main() -> None:
     output_file.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_file, index=False, encoding="utf-8-sig")
 
-    print(f"Dataset siap untuk AI: {output_file}")
+    print(f"Dataset ready for AI analysis: {output_file}")
 
 
 if __name__ == "__main__":

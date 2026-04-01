@@ -1,0 +1,32 @@
+{
+  "_comment": "Copy this file to config.json and edit to match your product catalog and team structure. config.json is gitignored — your real values stay local.",
+
+  "product_categories": [
+    "Product A",
+    "Product B",
+    "Product C",
+    "Others"
+  ],
+
+  "service_categories": [
+    "Technical Support",
+    "Integration Support",
+    "Change Request",
+    "Data & Report Request",
+    "Billing & Invoice",
+    "Account & Access",
+    "Non-Product Inquiry"
+  ],
+
+  "owner_teams": [
+    "Support Ops",
+    "Product",
+    "Engineering",
+    "Solutions/Implementation",
+    "Finance",
+    "Customer Success",
+    "BD/Sales",
+    "Security",
+    "Unknown"
+  ]
+}

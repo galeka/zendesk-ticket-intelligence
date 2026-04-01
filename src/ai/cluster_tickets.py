@@ -58,7 +58,7 @@ def main():
             reasons.append(j.get("cluster_reason",""))
             priorities.append(j.get("priority_level","Medium"))
 
-        except:
+        except Exception:
             clusters.append("Unclassified")
             reasons.append("AI error")
             priorities.append("Medium")

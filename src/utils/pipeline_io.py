@@ -19,7 +19,7 @@ def get_suffix_from_env(default_current: bool = True) -> str:
         return suffix
     if default_current:
         return get_week_suffix()
-    raise ValueError("PIPELINE_SUFFIX belum di-set")
+    raise ValueError("PIPELINE_SUFFIX is not set")
 
 
 def build_output_path(base_name: str, suffix: str, extension: str = "csv") -> Path:
@@ -33,14 +33,14 @@ def resolve_input_path(base_name: str, suffix: str, extension: str = "csv") -> P
     legacy_path = Path("outputs") / f"{base_name}.{extension}"
 
     if suffixed_path.exists():
-        print(f"Pakai file suffix: {suffixed_path}")
+        print(f"Using suffixed file: {suffixed_path}")
         return suffixed_path
 
     if legacy_path.exists():
-        print(f"File suffix tidak ada. Fallback ke file lama: {legacy_path}")
+        print(f"Suffixed file not found. Falling back to legacy file: {legacy_path}")
         return legacy_path
 
     raise FileNotFoundError(
-        f"File tidak ditemukan untuk base_name='{base_name}'. "
-        f"Coba cek: {suffixed_path} atau {legacy_path}"
+        f"No file found for base_name='{base_name}'. "
+        f"Expected: {suffixed_path} or {legacy_path}"
     )

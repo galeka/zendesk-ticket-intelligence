@@ -26,13 +26,13 @@ from src.utils.pipeline_io import get_suffix_from_env, build_output_path, resolv
 
 def _safe_read_json(path: Path) -> Dict:
     if not path.exists():
-        raise FileNotFoundError(f"File tidak ditemukan: {path}")
+        raise FileNotFoundError(f"File not found: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _safe_read_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(f"File tidak ditemukan: {path}")
+        raise FileNotFoundError(f"File not found: {path}")
     return pd.read_csv(path)
 
 

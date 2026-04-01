@@ -52,7 +52,7 @@ def main():
             owner_teams.append(result.get("suggested_owner_team","Unknown"))
             voc_sentiments.append(infer_voc_sentiment(text))
 
-        except:
+        except Exception:
             summaries.append("ERROR")
             product_categories.append("Others")
             service_categories.append("Technical Support")
