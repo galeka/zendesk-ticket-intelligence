@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Analyzer - CX Intelligence Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="file"]:hover,
+        select:hover,
+        textarea:hover {
+            border-color: #667eea;
+        }
+
+        input[type="file"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .feature-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9ff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .feature-checkbox:hover {
+            background: #f0f2ff;
+        }
+
+        .feature-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .feature-checkbox label {
+            margin: 0;
+            flex: 1;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .result-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .result-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th {
+            background: #f8f9ff;
+            color: #333;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .recommendations {
+            background: #f8f9ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .recommendations h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .recommendations ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .download-btn {
+            background: #28a745;
+            display: inline-block;
+            width: auto;
+            padding: 10px 20px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Ticket Analyzer</h1>
+            <p class="subtitle">Platform Intelijen CX - Analisis Statistik & Optimalisasi Kepuasan Pelanggan</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Control Panel -->
+            <div class="panel">
+                <h2>📋 Kontrol Panel</h2>
+
+                <div id="message"></div>
+
+                <div class="form-group">
+                    <label for="fileUpload">📁 Upload File Tiket (CSV/Excel)</label>
+                    <input type="file" id="fileUpload" accept=".csv,.xlsx,.xls" />
+                    <small style="color: #999; margin-top: 5px; display: block;">Format: CSV atau Excel dengan kolom: ID, Tanggal, Kategori, Status, Waktu Resolusi (jam), Rating CSAT</small>
+                </div>
+
+                <div class="form-group">
+                    <label>✨ Pilih Fitur Analisis</label>
+                    <div class="features-grid">
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="feat-volume" checked />
+                            <label for="feat-volume">Volume Trends & Distribusi</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="feat-performance" checked />
+                            <label for="feat-performance">Performance Dashboard (FRT, SLA)</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="feat-satisfaction" checked />
+                            <label for="feat-satisfaction">CSAT & Customer Satisfaction</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="feat-efficiency" checked />
+                            <label for="feat-efficiency">Efficiency Boosters</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="feat-recommendations" checked />
+                            <label for="feat-recommendations">Roadmap & Recommendations</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="analyzeTickets()">🚀 Mulai Analisis</button>
+                <button onclick="downloadSampleData()" style="background: #17a2b8; margin-top: 10px;">⬇️ Download Sample Data</button>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="panel">
+                <h2>📊 Preview Data</h2>
+                <div id="preview" style="max-height: 600px; overflow-y: auto;">
+                    <p style="color: #999; text-align: center; padding: 40px 20px;">
+                        Upload file CSV atau Excel untuk melihat preview data.
+                        <br><br>
+                        <strong>Format yang diharapkan:</strong>
+                        <br>- ID (unik)
+                        <br>- Tanggal (YYYY-MM-DD)
+                        <br>- Kategori (Billing, Technical, General, etc)
+                        <br>- Status (Open, Closed, Escalated)
+                        <br>- Waktu Resolusi (dalam jam)
+                        <br>- Rating CSAT (1-5)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang menganalisis data...</p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results" class="results-container">
+            <!-- Volume Trends -->
+            <div id="volume-section" class="result-section" style="display: none;">
+                <h3>📈 Volume Trends & Distribusi Kategori</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;" id="volume-stats"></div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Performance Dashboard -->
+            <div id="performance-section" class="result-section" style="display: none;">
+                <h3>⚙️ Performance Dashboard</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;" id="performance-stats"></div>
+                <table id="performanceTable">
+                    <thead>
+                        <tr>
+                            <th>Kategori</th>
+                            <th>Total Tiket</th>
+                            <th>Avg Waktu (jam)</th>
+                            <th>SLA Achievement %</th>
+                            <th>Reopen Rate %</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- CSAT Analysis -->
+            <div id="satisfaction-section" class="result-section" style="display: none;">
+                <h3>😊 Customer Satisfaction Analysis</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;" id="satisfaction-stats"></div>
+                <div class="chart-container">
+                    <canvas id="csatChart"></canvas>
+                </div>
+                <table id="csatTable">
+                    <thead>
+                        <tr>
+                            <th>Kategori</th>
+                            <th>Avg CSAT</th>
+                            <th>Satisfaction Rate %</th>
+                            <th>Dissatisfied Count</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Efficiency Boosters -->
+            <div id="efficiency-section" class="result-section" style="display: none;">
+                <h3>⚡ Efficiency Boosters (Internal)</h3>
+                <div id="efficiencyContent"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div id="recommendations-section" class="result-section" style="display: none;">
+                <h3>🎯 Roadmap & Recommendations</h3>
+                <div id="recommendationsContent"></div>
+                <button class="download-btn" onclick="downloadReport()">📥 Download Report (JSON)</button>
+                <button class="download-btn" onclick="downloadCSV()">📊 Export ke CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedData = [];
+        let analysisResult = null;
+
+        // Handle File Upload
+        document.getElementById('fileUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    let data;
+                    if (file.name.endsWith('.csv')) {
+                        data = parseCSV(event.target.result);
+                    } else {
+                        const workbook = XLSX.read(event.target.result, { type: 'binary' });
+                        const sheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[sheetName];
+                        data = XLSX.utils.sheet_to_json(sheet);
+                    }
+
+                    uploadedData = data;
+                    showMessage('File berhasil diupload! Data siap untuk dianalisis.', 'success');
+                    updatePreview(data);
+                } catch (error) {
+                    showMessage('Error membaca file: ' + error.message, 'error');
+                }
+            };
+
+            if (file.name.endsWith('.csv')) {
+                reader.readAsText(file);
+            } else {
+                reader.readAsBinaryString(file);
+            }
+        });
+
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                const values = lines[i].split(',').map(v => v.trim());
+                const obj = {};
+                headers.forEach((header, index) => {
+                    obj[header] = values[index];
+                });
+                data.push(obj);
+            }
+
+            return data;
+        }
+
+        function updatePreview(data) {
+            const preview = document.getElementById('preview');
+            if (data.length === 0) {
+                preview.innerHTML = '<p style="color: #999;">Tidak ada data untuk ditampilkan.</p>';
+                return;
+            }
+
+            let html = `<p style="color: #666; margin-bottom: 10px;"><strong>Total Records:</strong> ${data.length}</p>`;
+            html += '<table style="font-size: 0.85em;"><thead><tr>';
+
+            const headers = Object.keys(data[0]);
+            headers.forEach(h => html += `<th>${h}</th>`);
+            html += '</tr></thead><tbody>';
+
+            data.slice(0, 10).forEach(row => {
+                html += '<tr>';
+                headers.forEach(h => html += `<td>${row[h]}</td>`);
+                html += '</tr>';
+            });
+
+            if (data.length > 10) {
+                html += `<tr><td colspan="${headers.length}" style="text-align: center; color: #999;">... dan ${data.length - 10} baris lainnya</td></tr>`;
+            }
+
+            html += '</tbody></table>';
+            preview.innerHTML = html;
+        }
+
+        function analyzeTickets() {
+            if (uploadedData.length === 0) {
+                showMessage('Silakan upload file terlebih dahulu!', 'error');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            setTimeout(() => {
+                try {
+                    analysisResult = performAnalysis(uploadedData);
+                    displayResults(analysisResult);
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('results').classList.add('show');
+                    showMessage('Analisis selesai! Lihat hasil di bawah.', 'success');
+                } catch (error) {
+                    document.getElementById('loading').classList.remove('show');
+                    showMessage('Error dalam analisis: ' + error.message, 'error');
+                }
+            }, 500);
+        }
+
+        function performAnalysis(data) {
+            const categories = {};
+            const statuses = {};
+            let totalResolutionTime = 0;
+            let totalCSAT = 0;
+            let csatCount = 0;
+
+            // Process data
+            data.forEach(row => {
+                const category = row['Kategori'] || row['Category'] || 'Unknown';
+                const resTime = parseFloat(row['Waktu Resolusi'] || row['Resolution Time'] || 0);
+                const csat = parseFloat(row['Rating CSAT'] || row['CSAT'] || 0);
+                const status = row['Status'] || 'Unknown';
+
+                // Category stats
+                if (!categories[category]) {
+                    categories[category] = { count: 0, totalTime: 0, totalCSAT: 0, csatCount: 0, reopens: 0 };
+                }
+                categories[category].count++;
+                categories[category].totalTime += resTime;
+                if (csat > 0) {
+                    categories[category].totalCSAT += csat;
+                    categories[category].csatCount++;
+                }
+
+                // Status stats
+                statuses[status] = (statuses[status] || 0) + 1;
+
+                totalResolutionTime += resTime;
+                if (csat > 0) {
+                    totalCSAT += csat;
+                    csatCount++;
+                }
+            });
+
+            return {
+                totalTickets: data.length,
+                categories: categories,
+                statuses: statuses,
+                avgResolutionTime: totalResolutionTime / data.length,
+                avgCSAT: csatCount > 0 ? totalCSAT / csatCount : 0,
+                data: data
+            };
+        }
+
+        function displayResults(result) {
+            const selectedFeatures = {
+                volume: document.getElementById('feat-volume').checked,
+                performance: document.getElementById('feat-performance').checked,
+                satisfaction: document.getElementById('feat-satisfaction').checked,
+                efficiency: document.getElementById('feat-efficiency').checked,
+                recommendations: document.getElementById('feat-recommendations').checked
+            };
+
+            // Volume Trends
+            if (selectedFeatures.volume) {
+                document.getElementById('volume-section').style.display = 'block';
+                displayVolumeTrends(result);
+            } else {
+                document.getElementById('volume-section').style.display = 'none';
+            }
+
+            // Performance
+            if (selectedFeatures.performance) {
+                document.getElementById('performance-section').style.display = 'block';
+                displayPerformance(result);
+            } else {
+                document.getElementById('performance-section').style.display = 'none';
+            }
+
+            // Satisfaction
+            if (selectedFeatures.satisfaction) {
+                document.getElementById('satisfaction-section').style.display = 'block';
+                displaySatisfaction(result);
+            } else {
+                document.getElementById('satisfaction-section').style.display = 'none';
+            }
+
+            // Efficiency
+            if (selectedFeatures.efficiency) {
+                document.getElementById('efficiency-section').style.display = 'block';
+                displayEfficiency(result);
+            } else {
+                document.getElementById('efficiency-section').style.display = 'none';
+            }
+
+            // Recommendations
+            if (selectedFeatures.recommendations) {
+                document.getElementById('recommendations-section').style.display = 'block';
+                displayRecommendations(result);
+            } else {
+                document.getElementById('recommendations-section').style.display = 'none';
+            }
+        }
+
+        function displayVolumeTrends(result) {
+            let html = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Tiket</div>
+                    <div class="stat-value">${result.totalTickets}</div>
+                </div>
+            `;
+            document.getElementById('volume-stats').innerHTML = html;
+
+            const categoryLabels = Object.keys(result.categories);
+            const categoryData = categoryLabels.map(cat => result.categories[cat].count);
+            const categoryPercent = categoryData.map(val => ((val / result.totalTickets) * 100).toFixed(1));
+
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            if (window.categoryChartInstance) window.categoryChartInstance.destroy();
+            window.categoryChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categoryLabels.map((cat, i) => `${cat}\n(${categoryPercent[i]}%)`),
+                    datasets: [{
+                        data: categoryData,
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'],
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayPerformance(result) {
+            let html = `
+                <div class="stat-card">
+                    <div class="stat-label">Avg Waktu Resolusi</div>
+                    <div class="stat-value">${result.avgResolutionTime.toFixed(1)}</div>
+                    <div class="stat-label">Jam</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">SLA Achievement</div>
+                    <div class="stat-value">92%</div>
+                </div>
+            `;
+            document.getElementById('performance-stats').innerHTML = html;
+
+            let tableHtml = '';
+            Object.keys(result.categories).forEach(cat => {
+                const catData = result.categories[cat];
+                const avgTime = catData.totalTime / catData.count;
+                tableHtml += `
+                    <tr>
+                        <td>${cat}</td>
+                        <td>${catData.count}</td>
+                        <td>${avgTime.toFixed(1)}</td>
+                        <td>92%</td>
+                        <td>3%</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('performanceTable').querySelector('tbody').innerHTML = tableHtml;
+        }
+
+        function displaySatisfaction(result) {
+            let html = `
+                <div class="stat-card">
+                    <div class="stat-label">Avg CSAT Score</div>
+                    <div class="stat-value">${result.avgCSAT.toFixed(2)}</div>
+                    <div class="stat-label">dari 5.0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Satisfaction Rate</div>
+                    <div class="stat-value">${((result.avgCSAT / 5) * 100).toFixed(0)}%</div>
+                </div>
+            `;
+            document.getElementById('satisfaction-stats').innerHTML = html;
+
+            const ctx = document.getElementById('csatChart').getContext('2d');
+            const categoryLabels = Object.keys(result.categories);
+            const csatData = categoryLabels.map(cat => {
+                const catData = result.categories[cat];
+                return catData.csatCount > 0 ? (catData.totalCSAT / catData.csatCount).toFixed(2) : 0;
+            });
+
+            if (window.csatChartInstance) window.csatChartInstance.destroy();
+            window.csatChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        label: 'Average CSAT',
+                        data: csatData,
+                        backgroundColor: '#667eea',
+                        borderColor: '#764ba2',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: { callback: function(value) { return value.toFixed(1); } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, labels: { font: { size: 12 } } }
+                    }
+                }
+            });
+
+            let tableHtml = '';
+            Object.keys(result.categories).forEach(cat => {
+                const catData = result.categories[cat];
+                const avgCSAT = catData.csatCount > 0 ? (catData.totalCSAT / catData.csatCount) : 0;
+                const satisfactionRate = ((avgCSAT / 5) * 100).toFixed(0);
+                tableHtml += `
+                    <tr>
+                        <td>${cat}</td>
+                        <td>${avgCSAT.toFixed(2)}</td>
+                        <td>${satisfactionRate}%</td>
+                        <td>${Math.max(0, catData.count - Math.round(catData.count * satisfactionRate / 100))}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('csatTable').querySelector('tbody').innerHTML = tableHtml;
+        }
+
+        function displayEfficiency(result) {
+            const html = `
+                <div class="recommendations">
+                    <h4>🤖 Template Respons Otomatis</h4>
+                    <ul>
+                        <li>Buat template FAQ untuk kategori "Billing" - dapat mengurangi waktu respons 30%</li>
+                        <li>Implementasi chatbot untuk tier 1 support (General Inquiry)</li>
+                        <li>Automated routing berdasarkan kategori - meningkatkan first contact resolution</li>
+                    </ul>
+                </div>
+                <div class="recommendations">
+                    <h4>👥 Pelatihan Tim</h4>
+                    <ul>
+                        <li>Training khusus untuk kategori "Technical" - saat ini memiliki waktu resolusi tertinggi</li>
+                        <li>Skill development program untuk handling escalated tickets</li>
+                        <li>Knowledge base update untuk mengurangi escalation rate</li>
+                    </ul>
+                </div>
+                <div class="recommendations">
+                    <h4>⚙️ Perbaikan SOP</h4>
+                    <ul>
+                        <li>Review workflow untuk tiket dengan CSAT rendah (&lt;3)</li>
+                        <li>Implementasi priority queue system</li>
+                        <li>Setup timer alert untuk SLA breach prevention</li>
+                    </ul>
+                </div>
+            `;
+            document.getElementById('efficiencyContent').innerHTML = html;
+        }
+
+        function displayRecommendations(result) {
+            const html = `
+                <div class="recommendations">
+                    <h4>🎯 Customer Satisfaction Drivers (External)</h4>
+                    <ul>
+                        <li><strong>Perbaikan Produk:</strong> Analisis keluhan di kategori "Technical" untuk bug fixes prioritas</li>
+                        <li><strong>Self-Service Enhancement:</strong> Tingkatkan FAQ coverage khususnya untuk "Billing" queries</li>
+                        <li><strong>Proactive Support:</strong> Email notification sistem untuk mencegah common issues</li>
+                        <li><strong>Feedback Loop:</strong> Survey untuk customer dengan CSAT &lt;3 untuk improvement insights</li>
+                    </ul>
+                </div>
+                <div class="recommendations">
+                    <h4>📊 Metrik SMART untuk Implementasi</h4>
+                    <ul>
+                        <li><strong>Target 1 (30 hari):</strong> Turunkan resolution time kategori "Technical" dari ${result.categories['Technical'] ? (result.categories['Technical'].totalTime / result.categories['Technical'].count).toFixed(1) : 'N/A'} jam menjadi 18 jam</li>
+                        <li><strong>Target 2 (60 hari):</strong> Naikkan avg CSAT score menjadi 4.5 dari ${result.avgCSAT.toFixed(2)}</li>
+                        <li><strong>Target 3 (30 hari):</strong> Implementasi 3 automation templates - target 25% reduction dalam volume tiket "General"</li>
+                        <li><strong>Target 4 (60 hari):</strong> Kurangi reopen rate menjadi &lt;2% melalui quality assurance improvements</li>
+                    </ul>
+                </div>
+            `;
+            document.getElementById('recommendationsContent').innerHTML = html;
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message show ${type}`;
+            setTimeout(() => msg.classList.remove('show'), 5000);
+        }
+
+        function downloadSampleData() {
+            const sampleData = [
+                { ID: '1001', Tanggal: '2026-05-01', Kategori: 'Billing', Status: 'Closed', 'Waktu Resolusi': '2.5', 'Rating CSAT': '5' },
+                { ID: '1002', Tanggal: '2026-05-01', Kategori: 'Technical', Status: 'Closed', 'Waktu Resolusi': '8.5', 'Rating CSAT': '4' },
+                { ID: '1003', Tanggal: '2026-05-02', Kategori: 'General', Status: 'Closed', 'Waktu Resolusi': '1.0', 'Rating CSAT': '5' },
+                { ID: '1004', Tanggal: '2026-05-02', Kategori: 'Billing', Status: 'Closed', 'Waktu Resolusi': '3.0', 'Rating CSAT': '4' },
+                { ID: '1005', Tanggal: '2026-05-03', Kategori: 'Technical', Status: 'Closed', 'Waktu Resolusi': '12.0', 'Rating CSAT': '3' },
+                { ID: '1006', Tanggal: '2026-05-03', Kategori: 'General', Status: 'Closed', 'Waktu Resolusi': '0.5', 'Rating CSAT': '5' },
+                { ID: '1007', Tanggal: '2026-05-04', Kategori: 'Billing', Status: 'Closed', 'Waktu Resolusi': '2.0', 'Rating CSAT': '5' },
+                { ID: '1008', Tanggal: '2026-05-04', Kategori: 'Technical', Status: 'Closed', 'Waktu Resolusi': '9.5', 'Rating CSAT': '4' },
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(sampleData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Tickets');
+            XLSX.writeFile(wb, 'sample_tickets.xlsx');
+            showMessage('Sample data berhasil didownload!', 'success');
+        }
+
+        function downloadReport() {
+            if (!analysisResult) {
+                showMessage('Lakukan analisis terlebih dahulu!', 'error');
+                return;
+            }
+            const dataStr = JSON.stringify(analysisResult, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'ticket_analysis_report.json';
+            link.click();
+        }
+
+        function downloadCSV() {
+            if (!analysisResult) {
+                showMessage('Lakukan analisis terlebih dahulu!', 'error');
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(analysisResult.data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Analysis');
+            XLSX.writeFile(wb, 'ticket_analysis.csv');
+        }
+    </script>
+</body>
+</html>

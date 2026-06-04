@@ -89,6 +89,70 @@ The system generates an executive-level management report including:
 
 ---
 
+### Trend Analysis (Weekly + Monthly)
+
+In addition to per-period reports, the system can produce a TREND analysis
+that scans all weekly outputs available and surfaces:
+
+• Volume trajectory across weeks and months  
+• Persistent issues (clusters seen in many periods)  
+• Emerging issues (clusters appearing only in the recent half)  
+• Declining issues (clusters disappearing in the recent half)  
+• Voice of Customer trajectory (improving / worsening)  
+• Operational signals (workload concentration, priority mix shift)  
+• Strategic recommendations that only become visible at trend level  
+
+Run it with:
+
+python -m src.run_trend_analysis              # weekly + monthly  
+python -m src.run_trend_analysis --weekly  
+python -m src.run_trend_analysis --monthly  
+python -m src.run_trend_analysis --no-ai      # aggregates only  
+
+Or `run_trend_analysis.bat` / `run_trend_analysis.sh`.
+
+Outputs (suffix `YYYYMMDD` = run date):
+
+outputs/weekly_trend_analysis_YYYYMMDD.{md,json,html}  
+outputs/weekly_trend_aggregates_YYYYMMDD.json  
+outputs/monthly_trend_analysis_YYYYMMDD.{md,json,html}  
+outputs/monthly_trend_aggregates_YYYYMMDD.json  
+
+---
+
+### Monthly Performance Review
+
+The system also rolls up the weekly outputs into a monthly performance
+review for executive consumption. Use it at month-end to review the
+just-finished month across all weeks.
+
+It produces:
+
+• Volume & week-over-week trend across the month  
+• Recurring issues (clusters seen in multiple weeks)  
+• Voice of Customer trend (improving / stable / worsening)  
+• Operational performance (team load, priority mix)  
+• Strategic recommendations with rationale  
+• Next-month action items  
+• A self-contained HTML executive dashboard  
+
+Run it with:
+
+python -m src.run_monthly_pipeline --year 2026 --month 4
+
+Or simply double-click `run_monthly_pipeline.bat` (Windows) — defaults to
+the previous calendar month.
+
+Outputs:
+
+outputs/monthly_performance_report_YYYY-MM.md  
+outputs/monthly_performance_report_YYYY-MM.json  
+outputs/monthly_recommendations_YYYY-MM.csv  
+outputs/monthly_aggregates_YYYY-MM.json  
+outputs/monthly_clevel_report_YYYY-MM.html  
+
+---
+
 # Architecture
 
 Pipeline Flow
@@ -117,6 +181,10 @@ run_batch_analysis.py
 cluster_tickets.py  
 root_cause_analysis.py  
 weekly_insight_report.py  
+clevel_visualization_report.py  
+monthly_performance_report.py  
+monthly_clevel_visualization.py  
+trend_analysis.py  
 
 processing/  
 prepare_dataset.py  
@@ -128,6 +196,8 @@ utils/
 pipeline_io.py  
 
 run_weekly_pipeline.py  
+run_monthly_pipeline.py  
+run_trend_analysis.py  
 
 outputs/
 

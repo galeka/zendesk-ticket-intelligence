@@ -7,7 +7,13 @@ import requests
 from dotenv import dotenv_values
 from requests.auth import HTTPBasicAuth
 
-from src.utils.pipeline_io import get_suffix_from_env, build_output_path
+from src.utils.pipeline_io import (
+    build_output_path,
+    filter_by_date_range,
+    format_date_range_label,
+    get_date_range_from_env,
+    get_suffix_from_env,
+)
 
 
 def load_config() -> dict:
@@ -123,14 +129,24 @@ def main() -> None:
     base_url = f"https://{config['subdomain']}.zendesk.com"
     auth = build_auth(config["email"], config["token"])
 
-    year = int(os.getenv("FETCH_YEAR", "2025"))
-    start_date = f"{year}-01-01"
-    start_time_unix = to_unix_time(start_date)
+    # Prioritaskan FILTER_START_DATE jika di-set, fallback ke FETCH_YEAR
+    filter_start, filter_end = get_date_range_from_env()
 
-    print("Testing Zendesk connection...")
+    if filter_start is not None:
+        fetch_start_str = str(filter_start)
+    else:
+        year = int(os.getenv("FETCH_YEAR", "2025"))
+        fetch_start_str = f"{year}-01-01"
+
+    start_time_unix = to_unix_time(fetch_start_str)
+
+    period_label = format_date_range_label(filter_start, filter_end)
+    print("Tes koneksi ke Zendesk...")
     test_connection(base_url, auth)
 
-    print(f"Fetching tickets from: {start_date} UTC")
+    print(f"Mulai tarik tiket sejak : {fetch_start_str} UTC")
+    if filter_end is not None:
+        print(f"Filter sampai          : {filter_end} (diterapkan setelah fetch)")
     tickets = fetch_incremental_tickets(
         base_url=base_url,
         auth=auth,
@@ -143,6 +159,17 @@ def main() -> None:
         return
 
     df = tickets_to_dataframe(tickets)
+    print(f"Total tiket dari Zendesk: {len(df)}")
+
+    # Terapkan date range filter (terutama end_date, karena Zendesk incremental
+    # API tidak mendukung filter end_date secara native)
+    if filter_start is not None or filter_end is not None:
+        df = filter_by_date_range(df, start_date=filter_start, end_date=filter_end)
+        print(f"Tiket setelah filter periode '{period_label}': {len(df)}")
+
+    if df.empty:
+        print(f"Tidak ada tiket dalam periode {period_label}.")
+        return
 
     output_file = build_output_path("zendesk_tickets", suffix, "csv")
     df.to_csv(output_file, index=False, encoding="utf-8-sig")

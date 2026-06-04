@@ -228,6 +228,78 @@ All output files are saved in the `outputs/` folder, named with the year and wee
 
 ---
 
+## Monthly Performance Review
+
+Setelah beberapa minggu output mingguan terkumpul, jalankan review bulanan untuk menggabungkan tren, recurring issues, VoC, dan operational performance ke satu laporan eksekutif bulanan.
+
+### Default (review bulan kalender sebelumnya)
+
+```
+.\run_monthly_pipeline.bat
+```
+
+### Spesifik bulan tertentu
+
+```
+.\run_monthly_pipeline.bat 2026 4
+```
+
+### Skip AI (hanya hitung agregat)
+
+```
+.\run_monthly_pipeline.bat 2026 4 skip_ai
+```
+
+### Output bulanan
+
+| File | Isi |
+|------|-----|
+| `monthly_performance_report_YYYY-MM.md` | Laporan eksekutif bulanan |
+| `monthly_performance_report_YYYY-MM.json` | Same report as JSON |
+| `monthly_recommendations_YYYY-MM.csv` | Rekomendasi sebagai spreadsheet |
+| `monthly_aggregates_YYYY-MM.json` | Agregat data bulanan |
+| `monthly_clevel_report_YYYY-MM.html` | HTML dashboard untuk C-level |
+
+> Pipeline bulanan membaca file weekly yang sudah ada di `outputs/`. Pastikan minggu-minggu di bulan target sudah dijalankan lewat `run_weekly_pipeline.bat` terlebih dahulu.
+
+---
+
+## Trend Analysis (Mingguan + Bulanan)
+
+Analisa tren tiket lintas semua minggu dan bulan yang ada di `outputs/`. Gunakan untuk melihat persistent issues, emerging issues, declining issues, trajectory volume, dan trajectory VoC dalam satu laporan eksekutif.
+
+### Default (weekly + monthly + AI narrative)
+
+```
+.\run_trend_analysis.bat
+```
+
+macOS/Linux: `./run_trend_analysis.sh`
+
+### Hanya weekly atau monthly
+
+```
+.\run_trend_analysis.bat weekly
+.\run_trend_analysis.bat monthly
+```
+
+### Skip AI (hanya aggregates)
+
+```
+.\run_trend_analysis.bat both skip_ai
+```
+
+### Output trend (suffix `YYYYMMDD` = tanggal run)
+
+| File | Isi |
+|------|-----|
+| `weekly_trend_analysis_YYYYMMDD.{md,json,html}` | Laporan tren mingguan |
+| `weekly_trend_aggregates_YYYYMMDD.json` | Agregat mingguan |
+| `monthly_trend_analysis_YYYYMMDD.{md,json,html}` | Laporan tren bulanan |
+| `monthly_trend_aggregates_YYYYMMDD.json` | Agregat bulanan |
+
+---
+
 ## Automating the Weekly Run
 
 To run the pipeline automatically every Monday morning, use Windows Task Scheduler:

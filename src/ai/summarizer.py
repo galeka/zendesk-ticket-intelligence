@@ -49,6 +49,13 @@ product_category
 service_category
 root_cause
 suggested_owner_team
+
+For product_category, you MUST pick exactly one value from this list:
+{PRODUCT_CATEGORIES}
+If no product matches, use "Others".
+
+For service_category, pick from: {SERVICE_CATEGORIES}
+For suggested_owner_team, pick from: {OWNER_TEAMS}
 """
 
 def build_user_prompt(ticket_text: str) -> str:

@@ -27,6 +27,16 @@ outputs/
 logs/
 *.log
 
+# Data folders (may contain real customer/ticket data)
+data/
+data/raw/
+data/processed/
+
+# HTML dashboards with embedded ticket data
+Weekly_Ticket_Dashboard_May8_2026.html
+scripts_dashboard.html
+laporan-generator.html
+
 # OS / editor
 .DS_Store
 Thumbs.db
